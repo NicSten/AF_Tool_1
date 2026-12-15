@@ -519,6 +519,7 @@ async function navigate() {
 
 window.addEventListener('hashchange', navigate);
 navigate();
+db.addSkmPresetFields().catch((err) => console.warn('Preset top-up failed', err));
 
 // ---------------------------------------------------------------- offline plumbing
 

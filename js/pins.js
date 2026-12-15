@@ -7,6 +7,8 @@ import { dialog, esc, safeName, showError, toast } from './ui.js';
 const $ = (sel) => document.querySelector(sel);
 const PHOTO_MAX_PX = 6000; // preserve nameplate detail up to 6K on non-JPEG inputs
 const PHOTO_QUALITY = 0.82;
+// Fields that name another device by tag (SKM export connectivity).
+const CONNECTION_FIELD = /^\s*(fed from|from|to)\s*$/i;
 
 export const missingFields = (pin) => pin.fields.filter((f) => !String(f.value ?? '').trim()).map((f) => f.name);
 
@@ -335,6 +337,8 @@ export class PinSheet {
     this.onChange = onChange;
     this.onClose = onClose;
     this.presets = await db.listPresets();
+    // Tags of the other devices, offered in "Fed from" / "From" / "To" fields.
+    this.otherTags = (await db.listPins(pin.projectId)).filter((p) => p.id !== pin.id).map((p) => p.tag);
     const el = this.el;
     el.tag.value = pin.tag;
     el.type.value = pin.type;
@@ -369,13 +373,15 @@ export class PinSheet {
   }
 
   _renderFields() {
-    this.el.fields.innerHTML = this.pin.fields.map((f, i) => `
+    const tags = `<datalist id="pin-tags">${(this.otherTags || []).map((t) => `<option value="${esc(t)}">`).join('')}</datalist>`;
+    this.el.fields.innerHTML = tags + (this.pin.fields.map((f, i) => `
       <div class="field">
         <label for="pin-f${i}">${esc(f.name)}</label>
         <input id="pin-f${i}" data-i="${i}" type="text" autocomplete="off" autocapitalize="characters"
+          ${CONNECTION_FIELD.test(f.name) ? 'list="pin-tags"' : ''}
           class="${String(f.value).trim() ? '' : 'missing'}" value="${esc(f.value)}">
         <button type="button" data-remove="${i}" aria-label="Remove field ${esc(f.name)}">✕</button>
-      </div>`).join('') || '<p class="hint">No fields. Pick a preset or add fields.</p>';
+      </div>`).join('') || '<p class="hint">No fields. Pick a preset or add fields.</p>');
   }
 
   async _renderPhotos() {

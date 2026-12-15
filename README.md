@@ -30,9 +30,26 @@ Both are on the project screen and save a ZIP to the tablet's Downloads folder.
 - **Export**: `csv/<Type>.csv` (tag, drawing, page, preset, all fields, notes, photo file names),
   `photos/<tag>_NN.jpg`, and `pdf/<drawing>_annotated.pdf` with the ink and pin tags drawn on the
   original pages plus a photo index at the end.
+- **SKM tables**: the export also holds `skm/` with one CSV per SKM PowerTools component type
+  (Bus, Cable, Transformer2, ProtectiveDevice, InductionMotor, Generator, Utility) for the PTW
+  Data Exchange import, plus `Issues.csv` listing anything that would import wrong (missing
+  "Fed from", unreadable ratings, breakers or fuses with no library match). See *SKM export* below.
 - **Back up**: one ZIP with everything (PDFs, ink, pins, photos, presets). **Restore** on the
   projects screen rebuilds the project from it, on this or another tablet.
 - A project with changes that are not in a backup, and no backup made today, shows a warning.
+
+## SKM export
+
+- **Connections**: every device names its upstream device's tag in **Fed from** (cables may use
+  **From** / **To**). The field suggests tags from the project. Panels, switchboards and MCCs
+  become SKM buses. Where SKM needs a bus that is not in the field data (a cable straight to a
+  motor, a utility source) the export adds one, such as `M-1-BUS`, and notes it in `Issues.csv`.
+- **Library selection**: breakers and fuses are matched to SKM TCC library entries in
+  `js/skm/library.js` by manufacturer (with aliases), model or catalog prefix, frame and trip.
+  Fields named `SKM manufacturer` / `SKM type` / `SKM style` on a device override the match.
+  The shipped entries are **examples**: replace them with entries copied from your SKM library.
+- **Column names**: `js/skm/columns.js` holds the CSV headers. They are provisional until checked
+  against a Data Exchange export from PTW; changing them there is the only edit needed.
 
 ## Deploy to GitHub Pages
 
@@ -57,6 +74,7 @@ A mouse works for testing: left button draws, right/middle button drags, wheel z
     js/radial.js              radial menu for dropping pins
     js/pins.js                pin detail sheet and camera
     js/exporter.js            export ZIP, annotated PDF, backup / restore
+    js/skm/                   SKM Data Exchange export: network model, library matching, CSV columns
     js/db.js                  IndexedDB storage
     js/types.js               device types and default presets
     js/pdf.js, js/ui.js       pdf.js wrapper, shared dialogs and toast

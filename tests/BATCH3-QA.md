@@ -12,3 +12,18 @@ Before merging into deployed main, perform the following on the same Android mod
 8. Test a rotated source PDF and confirm non-Latin pin labels appear at the correct coordinates; verify backup/export work offline after reloading the installed PWA.
 
 Automated tests: \`npm install && npm run check && npm test\`; service-worker cache generation must also match \`tools/gen-sw.mjs\`.
+
+## Tablet results (2026-12-15)
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Update banner and reload | Works |
+| 2 | Offline after update | Works |
+| 3 | In-app camera | **Fails**: no camera permission prompt |
+| 4 | "Use camera app" button | **Fails**: nothing happens (suspected: hidden file input is outside the modal camera dialog, so it is inert) |
+| 5-6 | Photo resolution, light and zoom | Blocked by 3-4 |
+| 7-12 | Backup round trip, legacy restore, bad ZIP, CSV in Excel, non-Latin labels, rotated sheet | Not tested yet |
+
+Fixtures: `tests/fixtures/AF-Demo-Plant-Drawings.pdf` (3 sheets: single-line, MCC/panel schedule,
+rotated /Rotate 90 sheet) and `tests/fixtures/AF-Demo-Offset-Header.pdf` (same file with bytes
+before `%PDF-`, for the restore header fix). Regenerate with `node tools/make-demo-pdf.mjs`.

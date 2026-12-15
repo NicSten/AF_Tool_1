@@ -5,6 +5,7 @@ import * as db from './db.js';
 import { closePdf, openPdf } from './pdf.js';
 import { photoName } from './pins.js';
 import { csvCell } from './csv.js';
+import { skmFiles } from './skm/export.js';
 import { needsCanvasText, rasterText, drawTextPreservingGlyphs } from './pdf-text.js';
 import { validateBackup, entryLimit, verifyBackupEntry, renameDuplicateTags } from './backup-validation.js';
 import { uniquePhotoNames } from './photo-names.js';
@@ -399,6 +400,10 @@ export async function exportProject(projectId, setStatus = () => {}, { forceRast
     const ofType = pins.filter((p) => p.type === type.id);
     if (ofType.length) await zip.add(`csv/${type.label}.csv`, csvFor(ofType, docById, photosByPin, photoNames), true);
   }
+
+  // SKM PowerTools Data Exchange tables (one CSV per component type + Issues.csv).
+  setStatus('Writing SKM tables…');
+  for (const file of skmFiles(pins).files) await zip.add(`skm/${file.name}`, strToU8(file.text), true);
 
   const photoEntries = (list) => list.flatMap((pin) => (photosByPin.get(pin.id) || []).map((photo) => ({
     pin, name: photoNames.get(photo.id), data: () => db.getPhotoData(photo.id),

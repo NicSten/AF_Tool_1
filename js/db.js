@@ -14,7 +14,7 @@
 //
 // A stroke may carry `pin: pinId` when it has been attached to a device with the lasso.
 
-import { DEFAULT_PRESETS } from './types.js';
+import { DEFAULT_PRESETS, NEEDS_FED_FROM } from './types.js';
 
 const DB_NAME = 'af-field';
 const DB_VERSION = 3;
@@ -363,6 +363,26 @@ export function deletePhoto(photo) {
 export async function listPresets() {
   const list = await tx('presets', 'readonly', (s) => req(s.getAll()));
   return list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+}
+
+// One-time top-up for installs created before the SKM export: add "Fed from"
+// to device presets and add the Utility preset. A flag keeps it from re-adding
+// a field the user later deletes on purpose.
+export async function addSkmPresetFields() {
+  const FLAG = 'af-skm-presets-v1';
+  try { if (localStorage.getItem(FLAG)) return; } catch { return; }
+  await tx('presets', 'readwrite', async (s) => {
+    const all = await req(s.getAll());
+    for (const preset of all) {
+      if (NEEDS_FED_FROM(preset) && !preset.fields.some((f) => f.toLowerCase() === 'fed from'))
+        s.put({ ...preset, fields: [...preset.fields, 'Fed from'] });
+    }
+    if (!all.some((p) => p.type === 'other' && p.name.toLowerCase() === 'utility')) {
+      const utility = DEFAULT_PRESETS.find((p) => p.type === 'other' && p.name === 'Utility');
+      s.put({ ...utility, order: Math.max(0, ...all.map((p) => p.order ?? 0)) + 1 });
+    }
+  });
+  try { localStorage.setItem(FLAG, '1'); } catch { /* storage unavailable: harmless, retried next start */ }
 }
 
 export const putPreset = (preset) => tx('presets', 'readwrite', (s) => req(s.put(preset)));

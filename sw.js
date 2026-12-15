@@ -2,7 +2,7 @@
 // Offline support: every app file is copied into the cache when the app is first
 // opened online; after that the app loads from the cache with or without signal.
 
-const CACHE = 'af-field-5f9ada453117';
+const CACHE = 'af-field-c48ac7d2a605';
 const FILES = [
   "./",
   "index.html",
@@ -18,6 +18,11 @@ const FILES = [
   "js/photo-names.js",
   "js/pins.js",
   "js/radial.js",
+  "js/skm/columns.js",
+  "js/skm/export.js",
+  "js/skm/library.js",
+  "js/skm/model.js",
+  "js/skm/parse.js",
   "js/types.js",
   "js/ui.js",
   "js/viewer.js",
