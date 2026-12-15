@@ -1,5 +1,7 @@
 # AF Field
 
+> Picking this project back up? Read [HANDOFF.md](HANDOFF.md) first.
+
 Offline-first PWA for arc flash field data collection on Android tablets
 (Chrome, active stylus). Projects hold one-line PDFs; you mark them up with the pen.
 
