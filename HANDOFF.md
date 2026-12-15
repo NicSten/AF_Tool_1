@@ -7,7 +7,7 @@ Written 2026-12-15 so work can resume after a break. Start here, then read `READ
 | Item | State |
 |---|---|
 | `main` | Batches 1–3 merged (PRs #2, #4, #5). This is what GitHub Pages serves to the tablets. |
-| `ccr-520bb63c-btbl9e` | **Not merged.** SKM Data Exchange export framework, demo PDFs, this handoff. One commit ahead of `main`. |
+| `ccr-520bb63c-btbl9e` | **Not merged.** SKM Data Exchange export framework, demo PDFs, this handoff. Ahead of `main` by the SKM commit and the handoff commits. |
 | Open pull requests | None. |
 | CI | `.github/workflows/verify.yml` runs on every push and PR: syntax check, `npm test`, and a check that `sw.js` was regenerated. Green on `main`. |
 | Tests | 21 automated tests, all passing on the branch. |
